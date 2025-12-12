@@ -1,0 +1,5 @@
+{
+  "name": "ReadyPlan: Emergency Kit Planner",
+  "description": "This app helps you create an emergency preparedness checklist tailored to your household, including options for disabilities, older adults, and pets.",
+  "requestFramePermissions": []
+}
