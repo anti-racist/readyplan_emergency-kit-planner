@@ -45,8 +45,26 @@ export const ResultsView: React.FC<Props> = ({ plan, onReset, language }) => {
     setIsDownloading(true);
     const element = document.getElementById('plan-content');
     
+    if (!element) {
+        setIsDownloading(false);
+        return;
+    }
+
+    // Clone the element to render it outside of the potential .dark context
+    // This ensures the PDF is always generated in light mode (saving ink)
+    const clone = element.cloneNode(true) as HTMLElement;
+    
+    // Create a temporary container that is NOT inside the .dark wrapper
+    const container = document.createElement('div');
+    container.style.position = 'absolute';
+    container.style.top = '-9999px';
+    container.style.left = '0';
+    container.style.width = '800px'; // Fixed width for consistent PDF layout
+    container.style.backgroundColor = '#ffffff'; // Ensure white background
+    container.appendChild(clone);
+    document.body.appendChild(container);
+
     // Configuration for html2pdf
-    // Use slightly higher scale for better text quality
     const opt = {
       margin:       [0.5, 0.5, 0.5, 0.5],
       filename:     `ReadyPlan_${new Date().toISOString().split('T')[0]}.pdf`,
@@ -57,14 +75,22 @@ export const ResultsView: React.FC<Props> = ({ plan, onReset, language }) => {
     };
 
     if (typeof html2pdf !== 'undefined') {
-       html2pdf().set(opt).from(element).save().then(() => {
+       // Generate from the cloned container which is outside .dark scope
+       html2pdf().set(opt).from(clone).save().then(() => {
+         document.body.removeChild(container);
          setIsDownloading(false);
        }).catch((err: any) => {
          console.error(err);
+         if (document.body.contains(container)) {
+            document.body.removeChild(container);
+         }
          setIsDownloading(false);
          alert("Could not generate PDF. Please try again.");
        });
     } else {
+       if (document.body.contains(container)) {
+         document.body.removeChild(container);
+       }
        alert("PDF generator not loaded.");
        setIsDownloading(false);
     }
