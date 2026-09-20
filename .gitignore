@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets. vite's loadEnv reads .env and .env.<mode> as well as .env.local,
+# and only the .local ones were covered by *.local above.
+.env
+.env.*
+!.env.example
